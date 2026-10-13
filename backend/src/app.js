@@ -8,6 +8,7 @@ const rateLimit = require("express-rate-limit");
 const authRoutes = require("./routes/auth.routes");
 const userRoutes = require("./routes/user.routes");
 const stackRoutes = require("./routes/stack.routes");
+const logger = require("./middleware/logger");
 
 const app = express();
 
@@ -16,6 +17,9 @@ app.set('trust proxy', 1); // Trust first proxy (Render/Vercel)
 app.use(helmet());
 app.use(cookieParser());
 app.use(express.json());
+
+// Request logging (add this before routes)
+app.use(logger);
 // Build allowed origins from environment
 const allowedOrigins = [
   "http://localhost:5173",

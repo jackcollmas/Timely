@@ -188,16 +188,19 @@ const updateItemOrder = async (req, res) => {
       return res.status(400).json({ error: 'One or both items not found' });
     }
 
-    // Swap order values (ensure order property exists)
-    const tempOrder = item1.order ?? item1Index;
-    item1.order = item2.order ?? item2Index;
-    item2.order = tempOrder;
+    // Swap items in array
+    [stack.items[item1Index], stack.items[item2Index]] = [stack.items[item2Index], stack.items[item1Index]];
+
+    // Update order properties to match new positions
+    stack.items.forEach((item, index) => {
+      item.order = index;
+    });
 
     await stack.save();
 
     res.json({
       message: 'Items reordered successfully',
-      items: stack.items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      items: stack.items
     });
 
   } catch (error) {

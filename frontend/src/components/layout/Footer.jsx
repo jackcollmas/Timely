@@ -7,9 +7,11 @@ const Footer = () => {
         <div className="flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0">
           {/* Brand */}
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-green-500 to-yellow-600 flex items-center justify-center">
-              <span className="text-white font-bold text-sm">T</span>
-            </div>
+            <img
+              src="/logo.png"
+              alt="Timely Logo"
+              className="w-8 h-8 rounded-lg object-contain"
+            />
             <div>
               <h3 className="font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-green-600 to-yellow-600 dark:from-green-400 dark:to-yellow-400">
                 Timely

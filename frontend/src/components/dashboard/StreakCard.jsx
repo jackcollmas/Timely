@@ -1,7 +1,8 @@
-import { Flame, TrendingUp, Calendar, Target, Lightbulb } from 'lucide-react';
+import { Flame, TrendingUp, Calendar, Target, Lightbulb, Trophy } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const StreakCard = ({ streak = 0, totalSessions = 0, totalTime = 0 }) => {
+const StreakCard = ({ streak = 0, longestStreak = 0, totalSessions = 0, totalTime = 0 }) => {
+  const effectiveLongest = Math.max(longestStreak, streak);
   const totalHours = Math.floor(totalTime / 3600);
   const totalMinutes = Math.floor((totalTime % 3600) / 60);
 
@@ -33,14 +34,24 @@ const StreakCard = ({ streak = 0, totalSessions = 0, totalTime = 0 }) => {
             <Flame className="text-amber-600 dark:text-amber-400" size={24} />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Current Streak</h3>
+            <div className="flex items-center space-x-2">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Current Streak</h3>
+              {effectiveLongest > 0 && (
+                <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-700/50">
+                  <Trophy size={12} className="text-amber-500" />
+                  <span>Best: {effectiveLongest}d</span>
+                </span>
+              )}
+            </div>
             <p className="text-sm text-gray-600 dark:text-gray-300">{getMotivation()}</p>
           </div>
         </div>
 
-        <div className="text-right">
-          <div className="text-4xl font-bold text-amber-600 dark:text-amber-400">{streak}</div>
-          <div className="text-sm text-gray-600 dark:text-gray-300">days</div>
+        <div className="flex items-center space-x-6 text-right">
+          <div>
+            <div className="text-4xl font-bold text-amber-600 dark:text-amber-400">{streak}</div>
+            <div className="text-sm text-gray-600 dark:text-gray-300">days</div>
+          </div>
         </div>
       </div>
 
@@ -61,7 +72,7 @@ const StreakCard = ({ streak = 0, totalSessions = 0, totalTime = 0 }) => {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <div className="bg-white/50 dark:bg-gray-800/50 rounded-xl p-4 border border-amber-100 dark:border-amber-800/30">
           <div className="flex items-center space-x-2 mb-2">
             <Target size={16} className="text-green-500" />
@@ -82,6 +93,15 @@ const StreakCard = ({ streak = 0, totalSessions = 0, totalTime = 0 }) => {
 
         <div className="bg-white/50 dark:bg-gray-800/50 rounded-xl p-4 border border-amber-100 dark:border-amber-800/30">
           <div className="flex items-center space-x-2 mb-2">
+            <Trophy size={16} className="text-amber-500" />
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Highest Streak</span>
+          </div>
+          <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{effectiveLongest}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">days</div>
+        </div>
+
+        <div className="bg-white/50 dark:bg-gray-800/50 rounded-xl p-4 border border-amber-100 dark:border-amber-800/30">
+          <div className="flex items-center space-x-2 mb-2">
             <TrendingUp size={16} className="text-yellow-500" />
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Next Goal</span>
           </div>
@@ -89,7 +109,7 @@ const StreakCard = ({ streak = 0, totalSessions = 0, totalTime = 0 }) => {
           <div className="text-xs text-gray-500 dark:text-gray-400">days</div>
         </div>
 
-        <div className="bg-white/50 dark:bg-gray-800/50 rounded-xl p-4 border border-amber-100 dark:border-amber-800/30">
+        <div className="bg-white/50 dark:bg-gray-800/50 rounded-xl p-4 border border-amber-100 dark:border-amber-800/30 col-span-2 sm:col-span-1">
           <div className="flex items-center space-x-2 mb-2">
             <Flame size={16} className="text-red-500" />
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Today</span>

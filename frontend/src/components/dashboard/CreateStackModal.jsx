@@ -9,7 +9,8 @@ import {
   Check,
   Volume2,
   Bell,
-  AlertCircle
+  AlertCircle,
+  ListOrdered
 } from 'lucide-react';
 import Modal from '../layout/Modal';
 import Button from '../layout/Button';
@@ -374,22 +375,23 @@ const CreateStackModal = ({
                         </p>
                       )}
                     </div>
-                    {items.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveItem(index)}
-                        className="flex-shrink-0 p-2 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 transition-colors mt-3"
-                      >
-                        <X size={20} />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveItem(index)}
+                      className="flex-shrink-0 p-2 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 transition-colors mt-3"
+                    >
+                      <X size={20} />
+                    </button>
                   </div>
                 ))}
               </div>
             )}
 
             <div className="text-sm text-gray-600 dark:text-gray-400">
-              <p>💡 Items will be displayed in order during the timer session.</p>
+              <p className="flex items-center gap-2">
+                <ListOrdered size={14} className="flex-shrink-0" />
+                <span>Items will be displayed in order during the timer session.</span>
+              </p>
             </div>
           </div>
         </div>

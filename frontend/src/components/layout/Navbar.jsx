@@ -3,10 +3,11 @@ import { useState, useEffect } from 'react';
 import {
   Sun, Moon, Menu, X, User, LogOut, Home, Grid,
   Zap, Target, Rocket, Brain, Flame, Heart,
-  Star, Coffee, Laptop, Book, Music
+  Star, Coffee, Laptop, Book, Music, Edit3
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { avatarIcons } from '../../utils/helpers';
+import EditProfileModal from '../auth/EditProfileModal';
 
 const iconMap = {
   User, Zap, Target, Rocket,
@@ -19,6 +20,7 @@ const Navbar = () => {
   const [darkMode, setDarkMode] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth(); // We'll create AuthContext next
@@ -57,9 +59,10 @@ const Navbar = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
-      <div className="container mx-auto px-4 py-3">
-        <div className="flex items-center justify-between">
+    <>
+      <nav className="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
           {/* Logo - Hidden on Home page */}
           {location.pathname !== '/' ? (
             <Link
@@ -148,7 +151,20 @@ const Navbar = () => {
                       </p>
                     </div>
                     <button
-                      onClick={() => navigate('/dashboard')}
+                      onClick={() => {
+                        setEditProfileOpen(true);
+                        setProfileDropdownOpen(false);
+                      }}
+                      className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
+                    >
+                      <Edit3 size={16} />
+                      <span>Edit Profile</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        navigate('/dashboard');
+                        setProfileDropdownOpen(false);
+                      }}
                       className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     >
                       Dashboard
@@ -243,6 +259,17 @@ const Navbar = () => {
                   </div>
 
                   <button
+                    onClick={() => {
+                      setEditProfileOpen(true);
+                      setMobileMenuOpen(false);
+                    }}
+                    className="px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl flex items-center space-x-3 transition-colors"
+                  >
+                    <Edit3 size={20} />
+                    <span>Edit Profile</span>
+                  </button>
+
+                  <button
                     onClick={handleLogout}
                     className="px-4 py-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-xl flex items-center space-x-3 transition-colors"
                   >
@@ -266,6 +293,13 @@ const Navbar = () => {
         )}
       </div>
     </nav>
+
+    {/* Edit Profile Modal */}
+    <EditProfileModal 
+      isOpen={editProfileOpen}
+      onClose={() => setEditProfileOpen(false)}
+    />
+  </>
   );
 };
 

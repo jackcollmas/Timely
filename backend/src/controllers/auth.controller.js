@@ -105,6 +105,7 @@ const login = async (req, res) => {
         username: user.username,
         avatar: user.avatar,
         streak: user.streak.current,
+        longestStreak: user.streak.longest,
         hasProfile: !!user.username
       }
     });
@@ -138,6 +139,7 @@ const checkAuth = async (req, res) => {
       username: req.user.username,
       avatar: req.user.avatar,
       streak: req.user.streak.current,
+      longestStreak: req.user.streak.longest,
       stats: req.user.stats
     }
   });

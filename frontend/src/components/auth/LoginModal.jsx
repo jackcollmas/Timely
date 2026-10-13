@@ -10,6 +10,7 @@ const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
   const [showToken, setShowToken] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const { login, error: authError, setError: setAuthError } = useAuth();
 
   // Clear errors when modal opens/closes
@@ -46,10 +47,12 @@ const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
       return;
     }
 
+    setLoading(true);
     const result = await login(token);
     if (result.success) {
       onClose();
     }
+    setLoading(false);
   };
 
   const handlePaste = async () => {
@@ -193,9 +196,9 @@ const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
               variant="primary"
               size="large"
               fullWidth
-              loading={false} // You can add loading state to auth context
+              loading={loading}
             >
-              Login
+              {loading ? 'Logging in...' : 'Login'}
             </Button>
 
             <Button

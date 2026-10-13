@@ -114,6 +114,51 @@ const addShortcut = async (req, res) => {
   }
 };
 
+const updateShortcut = async (req, res) => {
+  try {
+    const { key } = req.params;
+    const { key: newKey, text } = req.body;
+    const userId = req.userId;
+
+    const user = await User.findById(userId);
+    const shortcutIndex = user.shortcuts.findIndex(s => s.key === key.toUpperCase());
+
+    if (shortcutIndex === -1) {
+      return res.status(404).json({
+        error: `Shortcut '${key}' not found`
+      });
+    }
+
+    const updatedKey = newKey ? newKey.toUpperCase().trim() : key.toUpperCase();
+
+    // If changing the key, verify new key isn't already taken by another shortcut
+    if (updatedKey !== key.toUpperCase()) {
+      const exists = user.shortcuts.some((s, idx) => idx !== shortcutIndex && s.key === updatedKey);
+      if (exists) {
+        return res.status(409).json({
+          error: `Shortcut '${updatedKey}' already exists`
+        });
+      }
+    }
+
+    user.shortcuts[shortcutIndex] = {
+      key: updatedKey,
+      text: text.trim()
+    };
+
+    await user.save();
+
+    res.json({
+      message: 'Shortcut updated successfully',
+      shortcut: user.shortcuts[shortcutIndex]
+    });
+
+  } catch (error) {
+    console.error('Update shortcut error:', error);
+    res.status(500).json({ error: 'Failed to update shortcut' });
+  }
+};
+
 const deleteShortcut = async (req, res) => {
   try {
     const { key } = req.params;
@@ -147,5 +192,6 @@ module.exports = {
   getStats,
   getShortcuts,
   addShortcut,
+  updateShortcut,
   deleteShortcut
 };

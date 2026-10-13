@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Check, Copy, AlertCircle, ExternalLink } from 'lucide-react';
+import { Check, Copy, AlertCircle, ExternalLink, KeyRound, Save, Smartphone } from 'lucide-react';
 import Modal from '../layout/Modal';
 import Button from '../layout/Button';
 import { useAuth } from '../../hooks/useAuth';
@@ -47,6 +47,13 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
     setLoading(false);
   };
 
+  useEffect(() => {
+    if (step === 2) {
+      handleGenerateToken();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
   const handleCopyToken = async () => {
     const success = await copyToClipboard(generatedToken);
     if (success) {
@@ -81,16 +88,16 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
               <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 text-left">
                 <ul className="space-y-3 text-sm text-yellow-800 dark:text-yellow-300">
                   <li className="flex items-start space-x-2">
-                    <span className="font-bold">🔐 No Recovery:</span>
-                    <span>There are <strong>no passwords, emails, or recovery options</strong>. If you lose your token, your account is permanently inaccessible.</span>
+                    <KeyRound size={16} className="mt-0.5 flex-shrink-0" />
+                    <span><span className="font-bold">No Recovery:</span> There are <strong>no passwords, emails, or recovery options</strong>. If you lose your token, your account is permanently inaccessible.</span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="font-bold">💾 Save Immediately:</span>
-                    <span>You will see your token <strong>only once</strong>. Save it in a password manager or secure location <strong>before proceeding</strong>.</span>
+                    <Save size={16} className="mt-0.5 flex-shrink-0" />
+                    <span><span className="font-bold">Save Immediately:</span> You will see your token <strong>only once</strong>. Save it in a password manager or secure location <strong>before proceeding</strong>.</span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="font-bold">📱 Personal Use:</span>
-                    <span>This is designed for personal use. Each token = one account. Create multiple accounts for different devices if needed.</span>
+                    <Smartphone size={16} className="mt-0.5 flex-shrink-0" />
+                    <span><span className="font-bold">Personal Use:</span> This is designed for personal use. Each token = one account. Create multiple accounts for different devices if needed.</span>
                   </li>
                 </ul>
               </div>
@@ -161,17 +168,6 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
                 <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
               </div>
             )}
-
-            {/* Action */}
-            <Button
-              onClick={handleGenerateToken}
-              variant="primary"
-              size="large"
-              loading={loading}
-              fullWidth
-            >
-              {loading ? 'Generating...' : 'Generate Token Now'}
-            </Button>
           </div>
         );
 

@@ -7,6 +7,7 @@ const {
   getStats,
   getShortcuts,
   addShortcut,
+  updateShortcut,
   deleteShortcut
 } = require('../controllers/user.controller');
 
@@ -20,6 +21,8 @@ router.patch('/profile', validate(registerValidation), updateProfile);
 // Shortcuts routes
 router.get('/shortcuts', getShortcuts);
 router.post('/shortcuts', validate(shortcutValidation), addShortcut);
+router.put('/shortcuts/:key', validate(shortcutValidation), updateShortcut);
+router.patch('/shortcuts/:key', validate(shortcutValidation), updateShortcut);
 router.delete('/shortcuts/:key', deleteShortcut);
 
 module.exports = router;

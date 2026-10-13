@@ -158,6 +158,10 @@ const StackPage = () => {
     setShortcuts(prev => [...prev, shortcut]);
   };
 
+  const handleUpdateShortcut = (oldKey, updatedShortcut) => {
+    setShortcuts(prev => prev.map(s => s.key === oldKey ? updatedShortcut : s));
+  };
+
   const handleDeleteShortcut = async (key) => {
     try {
       await api.delete(`/user/shortcuts/${key}`);
@@ -230,6 +234,7 @@ const StackPage = () => {
         <ShortcutBar
           shortcuts={shortcuts}
           onAddShortcut={handleAddShortcut}
+          onUpdateShortcut={handleUpdateShortcut}
           onSelectShortcut={handleShortcutSelect}
           onDeleteShortcut={handleDeleteShortcut}
         />

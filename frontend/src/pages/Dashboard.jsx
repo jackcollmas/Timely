@@ -147,6 +147,7 @@ const Dashboard = () => {
       {/* Stats & Streak */}
       <StreakCard
         streak={user.streak || 0}
+        longestStreak={user.longestStreak || (typeof user.streak === 'object' ? user.streak?.longest : user.streak) || 0}
         totalSessions={user.stats?.totalSessions || 0}
         totalTime={user.stats?.totalTime || 0}
       />
