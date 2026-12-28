@@ -1,7 +1,11 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/api',
+  // Same-origin relative URL. Keeping requests on one origin is what lets the
+  // httpOnly auth cookie work (no third-party cookie blocking).
+  // - Dev: Vite proxies /api -> http://localhost:4000 (see vite.config.js)
+  // - Prod: Vercel proxies /api -> the Render backend (see vercel.json)
+  baseURL: '/api',
   withCredentials: true, // IMPORTANT for cookies
   headers: {
     'Content-Type': 'application/json',
