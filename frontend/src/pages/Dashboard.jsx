@@ -19,10 +19,12 @@ const Dashboard = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
   const [filter, setFilter] = useState('all'); // 'all', 'archived', 'active'
+  const [preset, setPreset] = useState(null);
 
   useEffect(() => {
     if (user) {
       fetchStacks();
+      fetchPreset();
       // Check if profile needs setup (no username)
       if (!user.username) {
         setShowProfileSetup(true);
@@ -42,7 +44,16 @@ const Dashboard = () => {
     }
   };
 
-  const handleCreateStack = async (stackData, stackId) => {
+  const fetchPreset = async () => {
+    try {
+      const response = await api.get('/user/preset');
+      setPreset(response.data.preset || null);
+    } catch (error) {
+      console.error('Failed to fetch preset:', error);
+    }
+  };
+
+  const handleCreateStack = async (stackData, stackId, options = {}) => {
     try {
       if (stackId) {
         // Update existing stack
@@ -50,6 +61,16 @@ const Dashboard = () => {
       } else {
         // Create new stack
         await api.post('/stacks', stackData);
+
+        // Optionally remember these items/settings as the default preset
+        if (options.saveAsPreset) {
+          const response = await api.put('/user/preset', {
+            items: stackData.items,
+            defaultDuration: stackData.defaultDuration,
+            preferences: stackData.preferences
+          });
+          setPreset(response.data.preset || null);
+        }
       }
 
       setShowCreateModal(false);
@@ -57,6 +78,15 @@ const Dashboard = () => {
       fetchStacks();
     } catch (error) {
       console.error('Failed to save stack:', error);
+    }
+  };
+
+  const handleClearPreset = async () => {
+    try {
+      await api.delete('/user/preset');
+      setPreset(null);
+    } catch (error) {
+      console.error('Failed to clear preset:', error);
     }
   };
 
@@ -267,6 +297,8 @@ const Dashboard = () => {
         }}
         onSubmit={handleCreateStack}
         editingStack={editingStack}
+        preset={preset}
+        onClearPreset={handleClearPreset}
       />
     </div>
   );

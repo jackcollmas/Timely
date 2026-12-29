@@ -21,6 +21,8 @@ const CreateStackModal = ({
   onClose,
   onSubmit,
   editingStack = null,
+  preset = null,
+  onClearPreset,
   isLoading = false
 }) => {
   const [name, setName] = useState('');
@@ -29,10 +31,11 @@ const CreateStackModal = ({
   const [vibrations, setVibrations] = useState(1);
   const [sound, setSound] = useState('ding');
   const [items, setItems] = useState([]);
+  const [saveAsPreset, setSaveAsPreset] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // Initialize form with editingStack data
+  // Initialize form with editingStack data, or prefill from the default preset
   useEffect(() => {
     if (editingStack) {
       setName(editingStack.name || '');
@@ -41,18 +44,21 @@ const CreateStackModal = ({
       setVibrations(editingStack.preferences?.vibrations || 1);
       setSound(editingStack.preferences?.sound || 'ding');
       setItems(editingStack.items?.map(item => ({ text: item.text })) || []);
+      setSaveAsPreset(false);
     } else {
-      resetForm();
+      applyPreset();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editingStack, isOpen]);
 
-  const resetForm = () => {
+  const applyPreset = () => {
     setName('');
     setNote('');
-    setDuration(60);
-    setVibrations(1);
-    setSound('ding');
-    setItems([]);
+    setDuration(preset?.defaultDuration ?? 60);
+    setVibrations(preset?.preferences?.vibrations ?? 1);
+    setSound(preset?.preferences?.sound || 'ding');
+    setItems((preset?.items || []).map(item => ({ text: item.text })));
+    setSaveAsPreset(!preset);
     setErrors({});
   };
 
@@ -138,7 +144,9 @@ const CreateStackModal = ({
       items: items.map(item => ({ text: item.text.trim() }))
     };
 
-    onSubmit(stackData, editingStack?._id);
+    onSubmit(stackData, editingStack?._id, {
+      saveAsPreset: editingStack ? false : saveAsPreset
+    });
   };
 
   const soundOptions = [
@@ -394,6 +402,33 @@ const CreateStackModal = ({
               </p>
             </div>
           </div>
+
+          {/* Default preset */}
+          {!editingStack && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 px-4 py-3">
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={saveAsPreset}
+                  onChange={(e) => setSaveAsPreset(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-green-500 focus:ring-green-500"
+                />
+                <span className="text-sm text-gray-700 dark:text-gray-300">
+                  Save items &amp; settings as my default preset
+                </span>
+              </label>
+
+              {preset && (
+                <button
+                  type="button"
+                  onClick={onClearPreset}
+                  className="shrink-0 text-sm text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Actions */}

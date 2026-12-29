@@ -122,10 +122,41 @@ const shortcutValidation = [
     .withMessage('Text cannot exceed 200 characters')
 ];
 
+const presetValidation = [
+  body('items')
+    .optional()
+    .isArray()
+    .withMessage('Items must be an array'),
+
+  body('items.*.text')
+    .if(body('items').exists())
+    .trim()
+    .notEmpty()
+    .withMessage('Item text is required')
+    .isLength({ max: 500 })
+    .withMessage('Item text cannot exceed 500 characters'),
+
+  body('defaultDuration')
+    .optional()
+    .isInt({ min: 5, max: 3600 })
+    .withMessage('Duration must be between 5 and 3600 seconds'),
+
+  body('preferences.vibrations')
+    .optional()
+    .isInt({ min: 0, max: 5 })
+    .withMessage('Vibrations must be between 0 and 5'),
+
+  body('preferences.sound')
+    .optional()
+    .isIn(['none', 'ding', 'bell', 'chime'])
+    .withMessage('Invalid sound option')
+];
+
 module.exports = {
   validate,
   registerValidation,
   stackValidation,
   updateStackValidation,
-  shortcutValidation
+  shortcutValidation,
+  presetValidation
 };

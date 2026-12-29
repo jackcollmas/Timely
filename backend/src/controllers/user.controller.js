@@ -187,11 +187,86 @@ const deleteShortcut = async (req, res) => {
   }
 };
 
+// Default preset management
+const getPreset = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select('preset');
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({ preset: user.preset || null });
+
+  } catch (error) {
+    console.error('Get preset error:', error);
+    res.status(500).json({ error: 'Failed to get preset' });
+  }
+};
+
+const updatePreset = async (req, res) => {
+  try {
+    const { items, defaultDuration, preferences } = req.body;
+
+    const preset = {
+      items: Array.isArray(items)
+        ? items
+            .map(item => ({ text: item && item.text ? item.text.trim() : '' }))
+            .filter(item => item.text)
+        : [],
+      defaultDuration: defaultDuration || 60,
+      preferences: {
+        vibrations: preferences?.vibrations ?? 1,
+        sound: preferences?.sound || 'ding'
+      }
+    };
+
+    const user = await User.findByIdAndUpdate(
+      req.userId,
+      { $set: { preset } },
+      { new: true, runValidators: true }
+    ).select('preset');
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({
+      message: 'Default preset saved',
+      preset: user.preset
+    });
+
+  } catch (error) {
+    console.error('Update preset error:', error);
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        error: Object.values(error.errors).map(e => e.message).join(', ')
+      });
+    }
+    res.status(500).json({ error: 'Failed to save preset' });
+  }
+};
+
+const deletePreset = async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.userId, { $unset: { preset: 1 } });
+
+    res.json({ message: 'Default preset cleared' });
+
+  } catch (error) {
+    console.error('Delete preset error:', error);
+    res.status(500).json({ error: 'Failed to clear preset' });
+  }
+};
+
 module.exports = {
   updateProfile,
   getStats,
   getShortcuts,
   addShortcut,
   updateShortcut,
-  deleteShortcut
+  deleteShortcut,
+  getPreset,
+  updatePreset,
+  deletePreset
 };

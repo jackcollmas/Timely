@@ -72,6 +72,33 @@ const userSchema = new mongoose.Schema({
     }
   }],
 
+  // Reusable default preset used to prefill new stacks
+  preset: {
+    items: [{
+      text: {
+        type: String,
+        trim: true,
+        maxlength: 500
+      }
+    }],
+    defaultDuration: {
+      type: Number,
+      min: 5,
+      max: 3600
+    },
+    preferences: {
+      vibrations: {
+        type: Number,
+        min: 0,
+        max: 5
+      },
+      sound: {
+        type: String,
+        enum: ['none', 'ding', 'bell', 'chime']
+      }
+    }
+  },
+
   createdAt: {
     type: Date,
     default: Date.now,
