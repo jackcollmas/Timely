@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import Modal from '../layout/Modal';
 import Button from '../layout/Button';
+import ShortcutBar from '../stack/ShortcutBar';
+import { api } from '../../utils/api';
 import { getCurrentDate, vibrate } from '../../utils/helpers';
 
 const CreateStackModal = ({
@@ -34,6 +36,7 @@ const CreateStackModal = ({
   const [saveAsPreset, setSaveAsPreset] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [errors, setErrors] = useState({});
+  const [shortcuts, setShortcuts] = useState([]);
 
   // Initialize form with editingStack data, or prefill from the default preset
   useEffect(() => {
@@ -60,6 +63,43 @@ const CreateStackModal = ({
     setItems((preset?.items || []).map(item => ({ text: item.text })));
     setSaveAsPreset(!preset);
     setErrors({});
+  };
+
+  // Load the user's shortcuts so they can quickly add items
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const fetchShortcuts = async () => {
+      try {
+        const response = await api.get('/user/shortcuts');
+        setShortcuts(response.data.shortcuts || []);
+      } catch (error) {
+        console.error('Failed to fetch shortcuts:', error);
+      }
+    };
+
+    fetchShortcuts();
+  }, [isOpen]);
+
+  const handleSelectShortcut = (text) => {
+    setItems(prev => [...prev, { text }]);
+  };
+
+  const handleAddShortcut = (shortcut) => {
+    setShortcuts(prev => [...prev, shortcut]);
+  };
+
+  const handleUpdateShortcut = (oldKey, updatedShortcut) => {
+    setShortcuts(prev => prev.map(s => (s.key === oldKey ? updatedShortcut : s)));
+  };
+
+  const handleDeleteShortcut = async (key) => {
+    try {
+      await api.delete(`/user/shortcuts/${key}`);
+      setShortcuts(prev => prev.filter(s => s.key !== key));
+    } catch (error) {
+      console.error('Failed to delete shortcut:', error);
+    }
   };
 
   const handleUseTodayDate = () => {
@@ -353,6 +393,15 @@ const CreateStackModal = ({
                 <span>Add Item</span>
               </button>
             </div>
+
+            {/* Shortcuts — tap one to add it as an item */}
+            <ShortcutBar
+              shortcuts={shortcuts}
+              onAddShortcut={handleAddShortcut}
+              onUpdateShortcut={handleUpdateShortcut}
+              onSelectShortcut={handleSelectShortcut}
+              onDeleteShortcut={handleDeleteShortcut}
+            />
 
             {items.length === 0 ? (
               <div className="text-center py-8 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
