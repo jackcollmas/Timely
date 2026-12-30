@@ -12,8 +12,7 @@ import {
   Calendar,
   Music,
   Vibrate,
-  Pin,
-  PinOff
+  Pin
 } from 'lucide-react';
 import { formatDate } from '../../utils/helpers';
 import { useNavigate } from 'react-router-dom';
@@ -116,12 +115,12 @@ const StackCard = ({
               <button
                 onClick={handlePin}
                 className={`p-2 rounded-lg transition-colors ${stack.isPinned
-                  ? 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20'
+                  ? 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20'
                   : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
                   }`}
                 title={stack.isPinned ? 'Unpin from top' : 'Pin to top'}
               >
-                {stack.isPinned ? <PinOff size={18} /> : <Pin size={18} />}
+                <Pin size={18} fill={stack.isPinned ? 'currentColor' : 'none'} />
               </button>
 
               <div className="relative">
@@ -138,7 +137,7 @@ const StackCard = ({
                       onClick={handlePin}
                       className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
                     >
-                      {stack.isPinned ? <PinOff size={16} /> : <Pin size={16} />}
+                      <Pin size={16} fill={stack.isPinned ? 'currentColor' : 'none'} />
                       <span>{stack.isPinned ? 'Unpin' : 'Pin to top'}</span>
                     </button>
                     <button
@@ -275,7 +274,7 @@ const StackCard = ({
                 }`}
               title={stack.isPinned ? 'Unpin from top' : 'Pin to top'}
             >
-              {stack.isPinned ? <PinOff size={16} /> : <Pin size={16} />}
+              <Pin size={16} fill={stack.isPinned ? 'currentColor' : 'none'} />
             </button>
             <button
               onClick={handleEdit}
