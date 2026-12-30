@@ -6,8 +6,8 @@ const User = require('../models/User');
 const getStacks = async (req, res) => {
   try {
     const stacks = await Stack.find({ user: req.userId })
-      .sort({ createdAt: -1 })
-      .select('name note defaultDuration preferences items playCount lastPlayed createdAt');
+      .sort({ isPinned: -1, createdAt: -1 })
+      .select('name note defaultDuration preferences items playCount lastPlayed createdAt isPinned');
 
     res.json({ stacks });
 

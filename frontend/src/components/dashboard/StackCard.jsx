@@ -11,7 +11,9 @@ import {
   List,
   Calendar,
   Music,
-  Vibrate
+  Vibrate,
+  Pin,
+  PinOff
 } from 'lucide-react';
 import { formatDate } from '../../utils/helpers';
 import { useNavigate } from 'react-router-dom';
@@ -22,7 +24,8 @@ const StackCard = ({
   onEdit,
   onDelete,
   onPlay,
-  onArchive
+  onArchive,
+  onPin
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showNote, setShowNote] = useState(false);
@@ -53,6 +56,11 @@ const StackCard = ({
     onArchive(stack);
   };
 
+  const handlePin = () => {
+    setMenuOpen(false);
+    if (onPin) onPin(stack);
+  };
+
   const handleViewStack = () => {
     navigate(`/stack/${stack._id}`);
   };
@@ -79,6 +87,12 @@ const StackCard = ({
                   Archived
                 </span>
               )}
+              {stack.isPinned && (
+                <span className="px-2 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg flex items-center space-x-1">
+                  <Pin size={12} />
+                  <span>Pinned</span>
+                </span>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-3 text-sm text-gray-600 dark:text-gray-400">
@@ -98,47 +112,67 @@ const StackCard = ({
           </div>
 
           {!isList && (
-            <div className="relative">
+            <div className="flex items-center space-x-1">
               <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                onClick={handlePin}
+                className={`p-2 rounded-lg transition-colors ${stack.isPinned
+                  ? 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20'
+                  : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
+                  }`}
+                title={stack.isPinned ? 'Unpin from top' : 'Pin to top'}
               >
-                <MoreVertical size={20} />
+                {stack.isPinned ? <PinOff size={18} /> : <Pin size={18} />}
               </button>
 
-              {menuOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-10">
-                  <button
-                    onClick={handleEdit}
-                    className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
-                  >
-                    <Edit2 size={16} />
-                    <span>Edit Settings</span>
-                  </button>
-                  <button
-                    onClick={handleViewStack}
-                    className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
-                  >
-                    <List size={16} />
-                    <span>View items</span>
-                  </button>
-                  <button
-                    onClick={handleArchive}
-                    className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
-                  >
-                    <Archive size={16} />
-                    <span>{stack.isArchived ? 'Unarchive' : 'Archive'}</span>
-                  </button>
-                  <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
-                  <button
-                    onClick={handleDelete}
-                    className="w-full text-left px-4 py-3 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors flex items-center space-x-2"
-                  >
-                    <Trash2 size={16} />
-                    <span>Delete</span>
-                  </button>
-                </div>
-              )}
+              <div className="relative">
+                <button
+                  onClick={() => setMenuOpen(!menuOpen)}
+                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <MoreVertical size={20} />
+                </button>
+
+                {menuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-10">
+                    <button
+                      onClick={handlePin}
+                      className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
+                    >
+                      {stack.isPinned ? <PinOff size={16} /> : <Pin size={16} />}
+                      <span>{stack.isPinned ? 'Unpin' : 'Pin to top'}</span>
+                    </button>
+                    <button
+                      onClick={handleEdit}
+                      className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
+                    >
+                      <Edit2 size={16} />
+                      <span>Edit Settings</span>
+                    </button>
+                    <button
+                      onClick={handleViewStack}
+                      className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
+                    >
+                      <List size={16} />
+                      <span>View items</span>
+                    </button>
+                    <button
+                      onClick={handleArchive}
+                      className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
+                    >
+                      <Archive size={16} />
+                      <span>{stack.isArchived ? 'Unarchive' : 'Archive'}</span>
+                    </button>
+                    <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
+                    <button
+                      onClick={handleDelete}
+                      className="w-full text-left px-4 py-3 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors flex items-center space-x-2"
+                    >
+                      <Trash2 size={16} />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -233,6 +267,16 @@ const StackCard = ({
 
         {isList && (
           <div className="flex gap-2">
+            <button
+              onClick={handlePin}
+              className={`flex-1 p-2 rounded-xl border transition-colors flex justify-center items-center ${stack.isPinned
+                ? 'border-green-200 dark:border-green-900/50 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20'
+                : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
+                }`}
+              title={stack.isPinned ? 'Unpin from top' : 'Pin to top'}
+            >
+              {stack.isPinned ? <PinOff size={16} /> : <Pin size={16} />}
+            </button>
             <button
               onClick={handleEdit}
               className="flex-1 p-2 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex justify-center items-center"

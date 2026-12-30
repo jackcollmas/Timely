@@ -102,7 +102,12 @@ const updateStackValidation = [
     .notEmpty()
     .withMessage('Item text is required')
     .isLength({ max: 500 })
-    .withMessage('Item text cannot exceed 500 characters')
+    .withMessage('Item text cannot exceed 500 characters'),
+
+  body('isPinned')
+    .optional()
+    .isBoolean()
+    .withMessage('isPinned must be a boolean')
 ];
 
 const shortcutValidation = [

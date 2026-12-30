@@ -65,7 +65,13 @@ const stackSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
-  
+
+  // Pinned to the top of the dashboard
+  isPinned: {
+    type: Boolean,
+    default: false
+  },
+
   lastPlayed: Date,
   
   playCount: {

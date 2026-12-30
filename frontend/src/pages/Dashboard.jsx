@@ -117,6 +117,17 @@ const Dashboard = () => {
     }
   };
 
+  const handlePinStack = async (stack) => {
+    try {
+      await api.patch(`/stacks/${stack._id}`, {
+        isPinned: !stack.isPinned
+      });
+      fetchStacks();
+    } catch (error) {
+      console.error('Failed to pin stack:', error);
+    }
+  };
+
   const filteredStacks = stacks.filter(stack => {
     // Apply search filter
     const matchesSearch = stack.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -128,7 +139,8 @@ const Dashboard = () => {
         filter === 'active' ? !stack.isArchived : true;
 
     return matchesSearch && matchesFilter;
-  });
+  // Pinned stacks stay on top
+  }).sort((a, b) => (b.isPinned === true) - (a.isPinned === true));
 
   if (!user) {
     return (
@@ -281,6 +293,7 @@ const Dashboard = () => {
                   onEdit={handleEditStack}
                   onDelete={handleDeleteStack}
                   onArchive={handleArchiveStack}
+                  onPin={handlePinStack}
                 />
               </motion.div>
             ))}
